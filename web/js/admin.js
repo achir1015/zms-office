@@ -76,7 +76,7 @@
   async function audit() {
     let rows;
     try { rows = await ZO.get('audit'); } catch (e) { return ZO.err(e); }
-    const N = { login: '登入', logout: '登出', login_fail: '登入失敗', user_save: '修改使用者', user_delete: '刪除使用者', password: '變更密碼', doc_new: '新增文件', doc_import: '加入文件', doc_save: '儲存文件', doc_save_as: '另存新檔', doc_export: '匯出', doc_rename: '重新命名', doc_move: '移動', doc_trash: '刪除到回收筒', doc_restore: '從回收筒還原', doc_purge: '永久刪除', doc_shared: '共用設定', doc_restore_ver: '還原版本', folder_new: '新增資料夾', script_save: '儲存程式', script_delete: '刪除程式', script_run: '執行程式', ai_config: 'AI 設定', backup: '備份', restore: '還原', company: '公司設定', to_flipbook: '匯出到電子書翻頁' };
+    const N = { login: '登入', logout: '登出', login_fail: '登入失敗', user_save: '修改使用者', user_delete: '刪除使用者', password: '變更密碼', doc_new: '新增文件', doc_import: '加入文件', doc_save: '儲存文件', doc_save_as: '另存新檔', doc_export: '匯出', doc_rename: '重新命名', doc_move: '移動', doc_trash: '刪除到回收筒', doc_restore: '從回收筒還原', doc_purge: '永久刪除', doc_shared: '共用設定', doc_restore_ver: '還原版本', folder_new: '新增資料夾', script_save: '儲存程式', script_delete: '刪除程式', script_run: '執行程式', ai_config: 'AI 設定', backup: '備份', restore: '還原', company: '公司設定', to_flipbook: '匯出到電子書翻頁', to_screencam: '交給簡報錄影' };
     ZO.dialog({ title: t('操作紀錄（最近 300 筆）'), width: '880px', body: h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, [t('時間'), t('帳號'), t('動作'), t('對象'), t('內容')].map((x) => h('th', {}, x)))),
       h('tbody', {}, rows.map((r) => h('tr', {}, h('td', {}, r.at), h('td', {}, r.uid), h('td', {}, t(N[r.action] || r.action)), h('td', {}, r.target), h('td', { style: { wordBreak: 'break-all', maxWidth: '320px' } }, (r.detail || '').slice(0, 160)))))) });
   }

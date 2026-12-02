@@ -10,7 +10,7 @@
   ZO.key = 'web';
   ZO.sid = 'web';
   const t = ZO.t;
-  const VERSION = window.ZO_WEB_VERSION || '0.9.0';
+  const VERSION = window.ZO_WEB_VERSION || '0.9.1';
   const FUNCS = [['WORD', 'DataWord 文書'], ['EXCEL', 'DataExcel 試算表'], ['PPT', 'DataPowerPoint 簡報'], ['PDF', 'DataPDF'],
     ['DIAGRAM', 'DataDiagram 流程圖'], ['SHARE', '共用文件'], ['AI', 'AI 助理'], ['DEV', '開發人員'], ['SYS', '系統管理']];
   const PERMS = Object.fromEntries(FUNCS.map((f) => [f[0], 2]));
@@ -309,6 +309,11 @@
     async to_flipbook(data, q) {
       await ZO.saveFile(data, (q.name || 'document') + '.pdf', 'application/pdf');
       return { path: (q.name || 'document') + '.pdf', installed: false, launched: false, web: true };
+    },
+    async to_screencam(data, q) {
+      const ext = (q.ext || 'pptx') === 'pdf' ? 'pdf' : 'pptx';
+      await ZO.saveFile(data, (q.name || 'slides') + '.' + ext, ext === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+      return { path: (q.name || 'slides') + '.' + ext, installed: false, launched: false, web: true };
     },
     async mcp_info() { throw err(t('MCP 伺服器只有電腦版（Windows／macOS）才有')); },
     async update_check() {

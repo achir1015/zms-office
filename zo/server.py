@@ -278,6 +278,53 @@ def api_to_flipbook(h, q, data):
     return dict(path=path, installed=bool(exe), launched=launched)
 
 
+def api_to_screencam(h, q, data):
+    """交給「資料助秘簡報與螢幕錄影」做簡報錄影：PPTX／PDF 放進它的收件匣（inbox），有安裝就開啟它並帶 --import。
+
+    交接約定（簡報與螢幕錄影那邊讀取）：<資料夾>/inbox/<檔名>.pptx（或 .pdf）＋ 同名 .json {title, from, record}
+    Windows 資料夾＝%LOCALAPPDATA%\\ZMSScreenCam；macOS＝~/Library/Application Support/ZMSScreenCam。
+    """
+    import datetime
+    import subprocess
+    a = _sess(h, q)
+    if not data:
+        raise BizError("沒有內容")
+    ext = ".pdf" if (q.get("ext") or "").lower() == "pdf" else ".pptx"
+    if os.name == "nt":
+        base = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "ZMSScreenCam")
+        exes = [os.path.join(os.environ.get("LOCALAPPDATA") or "", "Programs", "ZMSScreenCam", "ZMSScreenCam.exe"),
+                os.path.join(os.environ.get("ProgramFiles") or r"C:\Program Files", "ZMSScreenCam", "ZMSScreenCam.exe")]
+    else:
+        base = os.path.expanduser("~/Library/Application Support/ZMSScreenCam")
+        exes = ["/Applications/ZMSScreenCam.app", os.path.expanduser("~/Applications/ZMSScreenCam.app")]
+    inbox = os.path.join(base, "inbox")
+    os.makedirs(inbox, exist_ok=True)
+    from .library import clean_name
+    name = clean_name(q.get("name") or "簡報")
+    path, i = os.path.join(inbox, name + ext), 1
+    while os.path.exists(path):
+        i += 1
+        path = os.path.join(inbox, "%s (%d)%s" % (name, i, ext))
+    with open(path, "wb") as f:
+        f.write(data)
+    with open(os.path.splitext(path)[0] + ".json", "w", encoding="utf-8") as f:
+        json.dump({"title": name, "from": "資料助秘文件office彙整", "record": True, "user": a.uid,
+                   "created": datetime.datetime.now().isoformat(timespec="seconds")}, f, ensure_ascii=False)
+    exe = next((e for e in exes if os.path.exists(e)), "")
+    launched = False
+    if exe:
+        try:
+            if os.name == "nt":
+                subprocess.Popen([exe, "--import", path], creationflags=0x00000008)
+            else:
+                subprocess.Popen(["open", "-a", exe, "--args", "--import", path])
+            launched = True
+        except OSError:
+            launched = False
+    a.log("to_screencam", "", path)
+    return dict(path=path, installed=bool(exe), launched=launched)
+
+
 def api_heartbeat(h, q, body):
     return dict(ok=_sess(h, q).heartbeat(int(body["id"]), body.get("editing", True)))
 
@@ -467,7 +514,7 @@ def api_shortcut(h, q, body):
 
 
 ROUTES = {n[4:]: f for n, f in globals().items() if n.startswith("api_") and callable(f)}
-RAW = {"upload", "save", "save_as", "export_to", "to_flipbook"}
+RAW = {"upload", "save", "save_as", "export_to", "to_flipbook", "to_screencam"}
 GET_OK = {"state", "docs", "folders", "doc_info", "versions", "users", "audit", "last_user", "pref", "company",
           "update_check", "templates", "scripts", "ai_config", "mcp_info", "open_queue"}
 

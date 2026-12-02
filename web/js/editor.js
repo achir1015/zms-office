@@ -366,6 +366,7 @@
         [t('另存新檔…'), () => saveAs()],
         '-', ...exp,
         (E.kind === 'word' || E.kind === 'slide' || E.kind === 'pdf') ? [t('匯出到資料助秘電子書翻頁…'), toFlipbook] : null,
+        (E.kind === 'slide' || E.kind === 'pdf') ? [t('錄製簡報（資料助秘簡報與螢幕錄影）…'), toScreencam] : null,
         '-',
         [t('版本記錄…'), () => P && P.versions(E.info)],
         ZO.native ? [t('用 Microsoft Office 或預設程式開啟'), openInOffice] : null,
@@ -421,6 +422,27 @@
           h('p', {}, r.installed ? t('請開啟「資料助秘電子書翻頁」，它會自動匯入。') : t('這台電腦還沒安裝「資料助秘電子書翻頁」。可以先安裝，或使用線上版匯入這個 PDF。'))),
         buttons: [{ label: t('關閉'), value: null }, { label: t('開啟線上版'), primary: !r.installed, value: 'web' }] });
         if (go === 'web' && ZO.native) ZO.native.open_url('https://achir1015.github.io/zms-flipbook/');
+      }
+    } catch (e) { b.close(); ZO.err(e); }
+  }
+
+  async function toScreencam() {
+    const pdf = E.kind !== 'slide';
+    const b = ZO.busy(t('準備簡報中…'));
+    try {
+      const bytes = await exportAs(pdf ? 'PDF' : 'PPTX');
+      b.set(t('交給簡報與螢幕錄影…'));
+      const r = await ZO.raw('to_screencam', bytes, { name: baseName(), ext: pdf ? 'pdf' : 'pptx' });
+      b.close();
+      if (r.web) {
+        const go = await ZO.dialog({ title: t('錄製簡報'), body: h('p', {}, t('簡報「{0}」已下載。請在「資料助秘簡報與螢幕錄影」按「簡報錄影」選這個檔案。', r.path)),
+          buttons: [{ label: t('關閉'), value: null }, { label: t('開啟線上版'), primary: true, value: 'web' }] });
+        if (go === 'web') window.open('https://achir1015.github.io/zms-screencam/', '_blank');
+      } else if (r.launched) ZO.toast(t('已交給「資料助秘簡報與螢幕錄影」，請在那邊按「開始簡報錄影」'), 'ok');
+      else {
+        await ZO.dialog({ title: t('錄製簡報'), body: h('div', {}, h('p', {}, t('簡報已放到簡報與螢幕錄影的收件匣：')), h('p', { class: 'hint', style: { wordBreak: 'break-all' } }, r.path),
+          h('p', {}, r.installed ? t('請開啟「資料助秘簡報與螢幕錄影」，它會自動問您要不要開始錄影。') : t('這台電腦還沒安裝「資料助秘簡報與螢幕錄影」，安裝後開啟就會自動收到這份簡報。'))),
+        buttons: [{ label: t('關閉'), value: null }] });
       }
     } catch (e) { b.close(); ZO.err(e); }
   }
