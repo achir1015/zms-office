@@ -1,7 +1,7 @@
 """資料助秘文件office彙整：DataWord／DataExcel／DataPowerPoint（＋DataPDF）。"""
 APP_NAME = "資料助秘文件office彙整"
 APP_SHORT = "文件office彙整"
-APP_VERSION = "0.9.1"
+APP_VERSION = "0.9.2"
 APP_ID = "ZMSOffice"                      # 資料夾、執行檔、安裝檔名稱
 GITHUB_REPO = "achir1015/zms-office"
 AUTHOR = "吳玉柱"

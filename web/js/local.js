@@ -10,7 +10,7 @@
   ZO.key = 'web';
   ZO.sid = 'web';
   const t = ZO.t;
-  const VERSION = window.ZO_WEB_VERSION || '0.9.1';
+  const VERSION = window.ZO_WEB_VERSION || '0.9.2';
   const FUNCS = [['WORD', 'DataWord 文書'], ['EXCEL', 'DataExcel 試算表'], ['PPT', 'DataPowerPoint 簡報'], ['PDF', 'DataPDF'],
     ['DIAGRAM', 'DataDiagram 流程圖'], ['SHARE', '共用文件'], ['AI', 'AI 助理'], ['DEV', '開發人員'], ['SYS', '系統管理']];
   const PERMS = Object.fromEntries(FUNCS.map((f) => [f[0], 2]));

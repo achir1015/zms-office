@@ -382,6 +382,7 @@
       [t('匯出 PDF 給別人…'), () => saveAs('PDF')],
     ]);
     $('#m-ai').onclick = () => ZO.AIPanel && ZO.AIPanel.toggle();
+    if (E.kind === 'slide' || E.kind === 'pdf') { $('#m-rec').classList.remove('hidden'); $('#m-rec').onclick = () => toScreencam(); }
     $('#m-ext').onclick = (ev) => ZO.Gas && ZO.Gas.menu(ev.currentTarget);
     window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); E.save().catch(ZO.err); } });
   }
