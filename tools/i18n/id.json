@@ -516,5 +516,9 @@
  "開啟流程圖中…": "Membuka diagram…",
  "早安": "Selamat pagi",
  "午安": "Selamat siang",
- "晚安": "Selamat malam"
+ "晚安": "Selamat malam",
+ "回報不當內容": "Laporkan konten tidak pantas",
+ "AI 產生的內容可能有錯或不適當，使用前請自行確認。": "Konten buatan AI bisa salah atau tidak pantas. Periksa dahulu sebelum digunakan.",
+ "這是 Microsoft Store 版：移除程式時，Windows 會一併刪除帳號、文件清單和設定，請先備份。「文件」資料夾裡的檔案不會被刪除。": "Ini versi Microsoft Store: saat dihapus, Windows juga menghapus akun, daftar dokumen, dan pengaturan, jadi cadangkan dahulu. File di folder Dokumen tidak dihapus.",
+ "這個版本由 Microsoft Store 自動更新。": "Versi ini diperbarui otomatis oleh Microsoft Store."
 }

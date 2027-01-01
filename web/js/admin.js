@@ -8,7 +8,7 @@
     if (ZO.WEB) return ZO.menu(at, [[t('公司設定（文件庫位置）…'), company], [t('備份與還原…'), backup], '-', [t('關於'), about]]);
     ZO.menu(at, [
       [t('使用者與權限…'), users], [t('公司設定（文件庫位置）…'), company], [t('操作紀錄…'), audit], [t('備份與還原…'), backup],
-      '-', [t('MCP 連線設定…'), mcp], [t('檢查更新…'), update], ZO.native ? [t('建立桌面捷徑'), shortcut] : null,
+      '-', [t('MCP 連線設定…'), mcp], [t('檢查更新…'), update], ZO.native && !(ZO.S.state || {}).store ? [t('建立桌面捷徑'), shortcut] : null,
     ]);
   }
 
@@ -102,6 +102,7 @@
     await ZO.nativeReady;
     ZO.dialog({ title: t('備份與還原'), width: '540px', body: h('div', {},
       h('p', {}, t('備份會把資料庫（使用者、權限、文件清單、版本記錄、巨集、設定）存成一個 .sql.gz 檔。文件本身在「文件庫資料夾」，請一併用隨身碟或雲端硬碟備份。')),
+      (ZO.S.state || {}).store ? h('p', { style: { color: '#b3261e' } }, t('這是 Microsoft Store 版：移除程式時，Windows 會一併刪除帳號、文件清單和設定，請先備份。「文件」資料夾裡的檔案不會被刪除。')) : null,
       h('p', { class: 'hint' }, t('還原會把目前的資料庫換成備份檔的內容，請小心使用。'))),
     buttons: [
       { label: t('還原…'), danger: true, onClick: async () => {
@@ -124,6 +125,7 @@
   }
 
   async function update() {
+    if ((ZO.S.state || {}).store) return ZO.dialog({ title: t('版本更新'), body: h('p', {}, t('這個版本由 Microsoft Store 自動更新。') + '（' + t('版本') + ' ' + ZO.S.state.version + '）') });
     const b = ZO.busy(t('檢查新版本…'));
     let r;
     try { r = await ZO.get('update_check'); } catch (e) { b.close(); return ZO.err(e); }

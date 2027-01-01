@@ -3,7 +3,7 @@
 - index.html 加入 js/local.js（瀏覽器內的核心：IndexedDB 存文件與設定）與 js/convert.js（備份 ZIP）
 - 編輯器元件：vendor/（或 build/vendor）整理後複製到 docs/vendor（拿掉 draw.io 用不到的部分）
 - PWA：manifest.webmanifest、sw.js（只快取程式畫面；編輯器元件交給瀏覽器的一般快取）
-- docs/ios（iPhone／iPad 安裝頁）另外維護，不會被刪掉
+- docs/ios（iPhone／iPad 安裝頁）、docs/store（Microsoft Store 上架資料）另外維護，不會被刪掉
 
 用法：python tools/make_pages.py [--no-vendor | --keep-vendor]
 """
@@ -40,7 +40,7 @@ def copy_vendor():
 
 
 def main():
-    keep = {"ios"} | ({"vendor"} if "--keep-vendor" in sys.argv else set())
+    keep = {"ios", "store"} | ({"vendor"} if "--keep-vendor" in sys.argv else set())
     if os.path.isdir(OUT):
         for n in os.listdir(OUT):
             if n in keep:
@@ -80,7 +80,7 @@ def main():
     shell = []
     for root, _, files in os.walk(OUT):
         rel = os.path.relpath(root, OUT).replace("\\", "/")
-        if rel.startswith(("vendor", "ios", "assets/voice", "lib/notebooklm/icons")):
+        if rel.startswith(("vendor", "ios", "store", "assets/voice", "lib/notebooklm/icons")):
             continue
         for f in files:
             if f in ("sw.js",):

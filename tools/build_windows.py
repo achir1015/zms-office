@@ -21,6 +21,8 @@ from zo import APP_ID, APP_NAME, APP_VERSION, AUTHOR  # noqa: E402
 ISCC = [os.path.expandvars(r"%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"),
         r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe", r"C:\Program Files\Inno Setup 6\ISCC.exe"]
 PY = os.path.join(HERE, ".venv", "Scripts", "python.exe")
+if not os.path.isfile(PY):          # GitHub 建置機沒有 .venv
+    PY = sys.executable
 ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
 
 # draw.io 裡用不到的檔案（線上整合、開發原始碼、Service Worker、原始碼對照）

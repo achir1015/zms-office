@@ -517,5 +517,9 @@
 "開啟流程圖中…": "Diagramm wird geöffnet…",
 "早安": "Guten Morgen",
 "午安": "Guten Tag",
-"晚安": "Guten Abend"
+"晚安": "Guten Abend",
+"回報不當內容": "Unangemessene Inhalte melden",
+"AI 產生的內容可能有錯或不適當，使用前請自行確認。": "KI-generierte Inhalte können falsch oder unangemessen sein. Bitte vor der Verwendung prüfen.",
+"這是 Microsoft Store 版：移除程式時，Windows 會一併刪除帳號、文件清單和設定，請先備份。「文件」資料夾裡的檔案不會被刪除。": "Dies ist die Microsoft Store-Version: Beim Deinstallieren löscht Windows auch Konten, Dokumentliste und Einstellungen. Bitte vorher sichern. Dateien im Ordner „Dokumente“ werden nicht gelöscht.",
+"這個版本由 Microsoft Store 自動更新。": "Diese Version wird automatisch über den Microsoft Store aktualisiert."
 };

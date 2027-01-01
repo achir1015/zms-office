@@ -165,7 +165,9 @@ class Server:
         from .database import DB
         from .dbserver import LocalDatabaseServer, listening
         from .library import Library
-        from .settings import Settings
+        from .settings import Settings, store_family
+        if store_family() and not os.path.isfile(Settings.file()):      # 主程式第一次開啟時才會帶入一般版的資料
+            raise MCPError("請先打開一次「%s」並建立帳號" % APP_NAME)
         st = Settings.load()
         if st.mode == "embedded" and not listening(st.host, st.port):
             srv = LocalDatabaseServer(st)

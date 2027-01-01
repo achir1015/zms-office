@@ -16,7 +16,7 @@ from . import APP_NAME, APP_VERSION, CREDIT, ai, maintenance
 from .core import BizError
 from .library import Library
 from .seed import EXT_KIND, FUNCS, KINDS, ROLES
-from .settings import program_dir, resource_dir
+from .settings import program_dir, resource_dir, store_family
 
 KEY = os.environ.get("ZO_KEY") or secrets.token_urlsafe(18)
 WEB = os.path.join(resource_dir(), "web")
@@ -56,7 +56,7 @@ def _need_ready():
 def api_state(h, q, body):
     a = SESSIONS.get(h.headers.get("X-Session") or "")
     out = dict(ready=STATE["ready"], error=STATE["error"], app=APP_NAME, version=APP_VERSION, credit=CREDIT,
-               native=bool(STATE["native"]), funcs=[dict(id=f[0], name=f[1], desc=f[2]) for f in FUNCS],
+               native=bool(STATE["native"]), store=bool(store_family()), funcs=[dict(id=f[0], name=f[1], desc=f[2]) for f in FUNCS],
                roles=ROLES, kinds={k: v[1] for k, v in KINDS.items()})
     if STATE["ready"]:
         b = Library(STATE["db"])
@@ -230,6 +230,28 @@ def api_export_to(h, q, data):
     return dict(path=a.export_copy(data, path))
 
 
+def _store_handoff(a, data, filename, exes, log):
+    """Microsoft Store 版交給其他工具：Windows 不讓套件程式寫進別的程式的資料夾 → 檔案放在文件庫，再打開那個工具。
+
+    用 explorer.exe 打開，那個工具才不會在本程式的套件裡執行（不然它的資料會存錯地方）。
+    """
+    import subprocess
+    d = os.path.join(a.root(), "交給其他工具")
+    os.makedirs(d, exist_ok=True)
+    base, ext = os.path.splitext(filename)
+    path, i = os.path.join(d, filename), 1
+    while os.path.exists(path):
+        i += 1
+        path = os.path.join(d, "%s (%d)%s" % (base, i, ext))
+    with open(path, "wb") as f:
+        f.write(data)
+    exe = next((e for e in exes if os.path.exists(e)), "")
+    if exe:
+        subprocess.Popen(["explorer.exe", exe])
+    a.log(log, "", path)
+    return dict(path=path, installed=bool(exe), launched=False, web=True)
+
+
 def api_to_flipbook(h, q, data):
     """匯出到「資料助秘電子書翻頁」：PDF 放進翻頁工具的收件匣（inbox），有安裝就開啟它並帶 --import。
 
@@ -249,10 +271,12 @@ def api_to_flipbook(h, q, data):
     else:
         base = os.path.expanduser("~/Library/Application Support/ZMSFlipbook")
         exes = ["/Applications/ZMSFlipbook.app", os.path.expanduser("~/Applications/ZMSFlipbook.app")]
-    inbox = os.path.join(base, "inbox")
-    os.makedirs(inbox, exist_ok=True)
     from .library import clean_name
     name = clean_name(q.get("name") or "文件")
+    if store_family():
+        return _store_handoff(a, data, name + ".pdf", exes, "to_flipbook")
+    inbox = os.path.join(base, "inbox")
+    os.makedirs(inbox, exist_ok=True)
     path, i = os.path.join(inbox, name + ".pdf"), 1
     while os.path.exists(path):
         i += 1
@@ -297,10 +321,12 @@ def api_to_screencam(h, q, data):
     else:
         base = os.path.expanduser("~/Library/Application Support/ZMSScreenCam")
         exes = ["/Applications/ZMSScreenCam.app", os.path.expanduser("~/Applications/ZMSScreenCam.app")]
-    inbox = os.path.join(base, "inbox")
-    os.makedirs(inbox, exist_ok=True)
     from .library import clean_name
     name = clean_name(q.get("name") or "簡報")
+    if store_family():
+        return _store_handoff(a, data, name + ext, exes, "to_screencam")
+    inbox = os.path.join(base, "inbox")
+    os.makedirs(inbox, exist_ok=True)
     path, i = os.path.join(inbox, name + ext), 1
     while os.path.exists(path):
         i += 1
@@ -434,6 +460,8 @@ def api_ai_test(h, q, body):
 # ==================================================================== 系統
 def api_update_check(h, q, body):
     import urllib.error
+    if store_family():
+        return dict(latest=True, info=None, current=APP_VERSION, note="這個版本由 Microsoft Store 自動更新。")
     try:
         info = maintenance.check_update()
     except urllib.error.HTTPError as e:
@@ -449,6 +477,8 @@ def api_update_check(h, q, body):
 def api_update_install(h, q, body):
     a = _sess(h, q)
     a.need("SYS")
+    if store_family():
+        raise ApiError("這個版本由 Microsoft Store 自動更新。")
     info = maintenance.check_update()
     if not info or not info.get("name"):
         raise ApiError("找不到可以自動安裝的新版本，請到發佈頁下載")
@@ -487,7 +517,10 @@ def api_mcp_info(h, q, body):
     if getattr(_sys, "frozen", False) and _sys.platform == "darwin":     # .app/Contents/Resources/mcp/ZMSOfficeMCP
         cmd, args = os.path.normpath(os.path.join(os.path.dirname(_sys.executable), "..", "Resources", "mcp", "ZMSOfficeMCP")), []
     elif getattr(_sys, "frozen", False):
-        cmd, args = os.path.join(os.path.dirname(_sys.executable), "ZMSOfficeMCP.exe"), []
+        base = os.path.dirname(_sys.executable)
+        if store_family():              # 套件資料夾不能從外面執行，改用 Windows 建立的執行別名（更新後路徑也不變）
+            base = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "Microsoft", "WindowsApps")
+        cmd, args = os.path.join(base, "ZMSOfficeMCP.exe"), []
     else:
         cmd, args = _sys.executable, [os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "main.py")), "--mcp"]
     return dict(command=cmd, args=args)
@@ -509,6 +542,8 @@ def api_open_queue(h, q, body):
 
 
 def api_shortcut(h, q, body):
+    if store_family():
+        raise BizError("Microsoft Store 版請用「開始」功能表或「釘選到工作列」")
     maintenance.create_desktop_shortcut()
     return {}
 
