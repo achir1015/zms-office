@@ -129,10 +129,6 @@
       wait.textContent = e.message;
     }
   }
-  function report() {
-    const u = 'https://github.com/achir1015/zms-office/issues/new?title=' + encodeURIComponent('[AI] ' + t('回報不當內容'));
-    ZO.native ? ZO.native.open_url(u) : window.open(u, '_blank');      // 只開網頁，不會自動帶入文件或 AI 的內容
-  }
   function show(text, mode, model) {
     const kind = E().kind;
     const clean = text.replace(/^```[a-z]*\n?|```$/gim, '').trim();
@@ -147,7 +143,7 @@
         ops.push([t('插入到游標位置'), () => E().pasteText(clean)]);
       } else if (kind === 'cell') ops.push([t('貼到目前儲存格'), () => pasteTable(clean)]);
     }
-    ops.push([t('回報不當內容'), report]);
+    ops.push([t('回報不當內容'), ZO.reportAI]);
     ops.push([t('複製'), () => navigator.clipboard.writeText(clean).then(() => ZO.toast(t('已複製'), 'ok'))]);
     const el = h('div', { class: 'msg ai' }, clean, h('div', { class: 'ops' }, ops.map(([l, f]) => h('button', { onclick: () => { try { f(); } catch (e) { ZO.err(e); } } }, l)), h('span', { class: 'hint', style: { marginLeft: 'auto', fontSize: '11px' } }, model || '')));
     $('#ai-msgs').append(el);
