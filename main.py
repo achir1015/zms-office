@@ -104,9 +104,24 @@ class NativeApi:
         return True
 
 
+def import_store_data():
+    """Store 版第一次開啟：複製一般安裝版的資料。失敗就說明原因並結束，不建立空白資料。"""
+    from zo import APP_NAME
+    from zo.settings import import_legacy, store_family
+    if not store_family():
+        return
+    try:
+        import_legacy()
+    except Exception as e:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, "無法帶入原本版本的資料：\n%s\n\n原本的資料沒有更動。" % e, APP_NAME, 0x30)
+        sys.exit(1)
+
+
 def run_web(port):
     os.environ.setdefault("ZO_KEY", "dev")
     from zo import server
+    import_store_data()
     server.KEY = os.environ["ZO_KEY"]
     threading.Thread(target=server.start_database, daemon=True).start()
     srv = server.serve(port)
@@ -134,8 +149,10 @@ def run_desktop():
             json.dump(old + files, open(q, "w", encoding="utf-8"), ensure_ascii=False)
         single.activate_existing()
         sys.exit(0)
+    import_store_data()
     _log_to_file()
-    if getattr(sys, "frozen", False) and os.name == "nt":
+    from zo.settings import store_family
+    if getattr(sys, "frozen", False) and os.name == "nt" and not store_family():   # Store 版由套件決定工作列的識別
         try:
             import ctypes
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("ZMS.Office")
@@ -147,7 +164,8 @@ def run_desktop():
     srv = server.serve(0)
     url = "http://127.0.0.1:%d/?k=%s" % (srv.server_address[1], server.KEY)
     api = NativeApi()
-    win = webview.create_window(APP_NAME, url, js_api=api, width=1400, height=880, min_size=(1000, 640),
+    title = APP_NAME + ("（測試版）" if ".Test_" in store_family() else "")      # 試裝用的套件，避免和正式版搞混
+    win = webview.create_window(title, url, js_api=api, width=1400, height=880, min_size=(1000, 640),
                                 background_color="#f3f3f3", maximized=True)
     api._window = win
     server.STATE["native"] = api

@@ -79,6 +79,11 @@
   // ------------------------------------------------------------ 小工具
   ZO.$ = (s, el) => (el || document).querySelector(s);
   ZO.$$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  // 回報 AI 產生的不當內容：只開網頁，不會自動帶入文件或 AI 的內容
+  ZO.reportAI = () => {
+    const u = 'https://github.com/achir1015/zms-office/issues/new?title=' + encodeURIComponent('[AI] ' + ZO.t('回報不當內容'));
+    ZO.native ? ZO.native.open_url(u) : window.open(u, '_blank');
+  };
   ZO.h = function (tag, attrs, ...kids) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {

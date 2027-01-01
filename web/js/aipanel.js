@@ -61,7 +61,7 @@
       h('div', { class: 'side-foot' },
         h('div', { class: 'ai-meta' }, t('服務'), prov, t('內容'), ctx),
         h('div', { class: 'ai-in' }, input, h('button', { class: 'btn primary', onclick: send }, t('送出'))),
-        h('div', { class: 'privacy' }, t('選取的內容會送到所選的 AI 服務；機密文件請用「Ollama（本機）」。'),
+        h('div', { class: 'privacy' }, t('選取的內容會送到所選的 AI 服務；機密文件請用「Ollama（本機）」。'), ' ', t('AI 產生的內容可能有錯或不適當，使用前請自行確認。'), ' ',
           h('a', { href: '#', onclick: (e) => { e.preventDefault(); window.parent.ZO.AIConfig.open(); } }, t('設定')))));
     if (!cfg.providers.some((p) => p.ready)) msgs.append(h('div', { class: 'msg err' }, t('還沒有可用的 AI 服務，請按下方「設定」。')));
   }
@@ -143,6 +143,7 @@
         ops.push([t('插入到游標位置'), () => E().pasteText(clean)]);
       } else if (kind === 'cell') ops.push([t('貼到目前儲存格'), () => pasteTable(clean)]);
     }
+    ops.push([t('回報不當內容'), ZO.reportAI]);
     ops.push([t('複製'), () => navigator.clipboard.writeText(clean).then(() => ZO.toast(t('已複製'), 'ok'))]);
     const el = h('div', { class: 'msg ai' }, clean, h('div', { class: 'ops' }, ops.map(([l, f]) => h('button', { onclick: () => { try { f(); } catch (e) { ZO.err(e); } } }, l)), h('span', { class: 'hint', style: { marginLeft: 'auto', fontSize: '11px' } }, model || '')));
     $('#ai-msgs').append(el);

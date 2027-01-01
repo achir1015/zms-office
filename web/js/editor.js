@@ -406,6 +406,7 @@
       } else download(bytes, baseName() + '.pdf');
     } catch (e) { b.close(); ZO.err(e); }
   }
+  const openWeb = (u) => { ZO.native ? ZO.native.open_url(u) : window.open(u, '_blank'); };
   async function toFlipbook() {
     const b = ZO.busy(t('轉成 PDF 中…'));
     try {
@@ -416,7 +417,7 @@
       if (r.web) {
         const go = await ZO.dialog({ title: t('匯出到資料助秘電子書翻頁'), body: h('p', {}, t('PDF「{0}」已下載。請在「資料助秘電子書翻頁」按「建立電子書 → PDF 檔」選這個檔案。', r.path)),
           buttons: [{ label: t('關閉'), value: null }, { label: t('開啟線上版'), primary: true, value: 'web' }] });
-        if (go === 'web') window.open('https://achir1015.github.io/zms-flipbook/', '_blank');
+        if (go === 'web') openWeb('https://achir1015.github.io/zms-flipbook/');
       } else if (r.launched) ZO.toast(t('已交給「資料助秘電子書翻頁」，請在翻頁工具裡繼續設計'), 'ok');
       else {
         const go = await ZO.dialog({ title: t('匯出到資料助秘電子書翻頁'), body: h('div', {}, h('p', {}, t('PDF 已放到電子書翻頁工具的收件匣：')), h('p', { class: 'hint', style: { wordBreak: 'break-all' } }, r.path),
@@ -438,7 +439,7 @@
       if (r.web) {
         const go = await ZO.dialog({ title: t('錄製簡報'), body: h('p', {}, t('簡報「{0}」已下載。請在「資料助秘簡報與螢幕錄影」按「簡報錄影」選這個檔案。', r.path)),
           buttons: [{ label: t('關閉'), value: null }, { label: t('開啟線上版'), primary: true, value: 'web' }] });
-        if (go === 'web') window.open('https://achir1015.github.io/zms-screencam/', '_blank');
+        if (go === 'web') openWeb('https://achir1015.github.io/zms-screencam/');
       } else if (r.launched) ZO.toast(t('已交給「資料助秘簡報與螢幕錄影」，請在那邊按「開始簡報錄影」'), 'ok');
       else {
         await ZO.dialog({ title: t('錄製簡報'), body: h('div', {}, h('p', {}, t('簡報已放到簡報與螢幕錄影的收件匣：')), h('p', { class: 'hint', style: { wordBreak: 'break-all' } }, r.path),

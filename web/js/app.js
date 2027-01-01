@@ -423,7 +423,7 @@
     ZO.WEB ? null : [t('MCP 連線設定…'), () => ZO.Admin.mcp()],
     can('SYS') ? [t('系統管理…'), () => ZO.Admin.menu(e.currentTarget)] : null,
     ZO.WEB && !window.ZMSIOS && !window.ZMSAndroid ? null : [t('檢查更新…'), () => ZO.Admin.update()],
-    ZO.native ? [t('建立桌面捷徑'), () => ZO.Admin.shortcut()] : null,
+    ZO.native && !(S.state || {}).store ? [t('建立桌面捷徑'), () => ZO.Admin.shortcut()] : null,
     [t('語音教學'), () => ZO.Guide.menu()],
     [t('關於'), () => ZO.Admin.about()],
     '-',

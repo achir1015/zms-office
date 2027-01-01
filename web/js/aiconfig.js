@@ -33,6 +33,7 @@
     }
     ZO.dialog({ title: '✨ ' + t('AI 助理設定'), width: '720px', body: h('div', {},
       h('p', { class: 'hint' }, t('AI 助理會把您選取的文字或文件內容送到所選的 AI 服務處理。免費服務適合一般內容；機密文件建議使用「Ollama（本機）」，資料不會離開這台電腦。金鑰存在本機資料庫，畫面只顯示末四碼。')),
+      h('p', { class: 'hint' }, t('AI 產生的內容可能有錯或不適當，使用前請自行確認。'), ' ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); ZO.reportAI(); } }, t('回報不當內容'))),
       h('label', { class: 'fld' }, t('預設使用'), def), ...rows),
     buttons: canEdit ? [{ label: t('取消'), value: false }, { label: t('儲存'), primary: true, onClick: async () => { await save(); return true; } }] : [{ label: t('關閉'), primary: true, value: true }] });
   }

@@ -54,9 +54,15 @@ python -m venv .venv
 
 需要 `packaging/mariadb`（MariaDB 10.11 精簡版，同其他資料助秘系統）與 Inno Setup 6。
 
+## 隱私、授權與簽章
+
+- [隱私說明](PRIVACY.md)：沒有廣告、沒有使用統計；編輯和轉檔都在自己的裝置上完成，只有使用 AI 助理時才會把選取的內容送到您選的服務。
+- [第三方元件](THIRD-PARTY.md)、[程式碼簽章政策](CODE_SIGNING.md)
+- AI 產生的內容可能有錯或不適當，使用前請自行確認；AI 助理的回答下面與「AI 助理設定」都有「回報不當內容」。
+
 ## 授權
 
-本程式以 **GNU AGPL v3** 授權（因為內含 ONLYOFFICE 編輯器）。
+本程式以 **[GNU AGPL v3](LICENSE)** 授權（因為內含 ONLYOFFICE 編輯器）。
 
 - ONLYOFFICE Docs（sdkjs、web-apps，© Ascensio System SIA）— AGPL v3；離線建置與 x2t WebAssembly 取自 [ranuts/document](https://github.com/ranuts/document)（AGPL v3）
 - draw.io（© JGraph）— Apache 2.0

@@ -2,7 +2,7 @@
 
 * vendor/onlyoffice：ONLYOFFICE Docs 9.3 離線版（sdkjs、web-apps、字型、x2t WebAssembly），取自 ranuts/document（AGPL v3）
   固定在 RANUTS_COMMIT；x2t.wasm.br 解壓成原始 wasm（一般伺服器與 GitHub Pages 不會送 Content-Encoding: br）；
-  x2t_helper.js 補上範本、含巨集、OpenDocument 範本等格式；語系檔補齊缺字（tools/locale_fill.py）。
+  x2t_helper.js 補上範本、含巨集、OpenDocument 範本等格式；語系檔補齊缺字（tools/locale_fill.py）；字型對應表補上粗體、斜體（tools/font_fill.py）。
 * vendor/drawio：draw.io 網頁版（jgraph/drawio，Apache 2.0）draw.war。
 
 用法：python tools/fetch_vendor.py（需要 git 與網路）
@@ -19,7 +19,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VENDOR = os.path.join(ROOT, "vendor")
 RANUTS = "https://github.com/ranuts/document.git"
-RANUTS_COMMIT = "4cc2bc5"
+RANUTS_COMMIT = "4cc2bc5440abf0df4fbff93824ae372d5aacd6b2"      # 上游已改寫歷史，要用完整代號直接取
 DRAWIO = "https://github.com/jgraph/drawio/releases/download/v32.7.7/draw.war"
 
 EXTRA_FORMATS = """            // 資料助秘文件office彙整：補上 x2t 支援的其他格式（範本、含巨集、OpenDocument 範本、電子書）
@@ -36,9 +36,14 @@ def onlyoffice():
     import brotli  # noqa: F401  （pip install brotli）
     tmp = tempfile.mkdtemp(prefix="zo-ranuts-")
     try:
-        subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", RANUTS, tmp], check=True)
-        subprocess.run(["git", "-C", tmp, "checkout", RANUTS_COMMIT, "--", "public/sdkjs", "public/web-apps",
-                        "public/fonts", "LICENSE", "NOTICE"], check=True)
+        subprocess.run(["git", "init", "-q", tmp], check=True)
+        subprocess.run(["git", "-C", tmp, "remote", "add", "origin", RANUTS], check=True)
+        # 先限定要的資料夾再 checkout，缺的檔案會一次整批下載；用「checkout 代號 -- 路徑」會一個檔案連線一次，Windows 上要半小時以上
+        subprocess.run(["git", "-C", tmp, "config", "core.autocrlf", "false"], check=True)
+        subprocess.run(["git", "-C", tmp, "sparse-checkout", "set", "--no-cone", "/public/sdkjs/", "/public/web-apps/",
+                        "/public/fonts/", "/LICENSE", "/NOTICE"], check=True)
+        subprocess.run(["git", "-C", tmp, "fetch", "--depth=1", "--filter=blob:none", "origin", RANUTS_COMMIT], check=True)
+        subprocess.run(["git", "-C", tmp, "checkout", "-q", "--detach", RANUTS_COMMIT], check=True)
         dst = os.path.join(VENDOR, "onlyoffice")
         shutil.rmtree(dst, ignore_errors=True)
         os.makedirs(dst)
@@ -60,6 +65,7 @@ def onlyoffice():
         s = s.replace("            odp: 'slide'\n        };", "            odp: 'slide',\n" + EXTRA_FORMATS + "        };")
         open(h, "w", encoding="utf-8").write(s)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "locale_fill.py")], check=True)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "font_fill.py")], check=True)
 
 
 def drawio():

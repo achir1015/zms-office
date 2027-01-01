@@ -1,8 +1,9 @@
 """程式設定與資料夾位置。
 
 * 開發時：資料放在專案下 data/
-* 安裝版：Windows %LOCALAPPDATA%\\ZMSOffice、macOS ~/Library/Application Support/ZMSFamilyAlbum
+* 安裝版：Windows %LOCALAPPDATA%\\ZMSOffice、macOS ~/Library/Application Support/ZMSOffice
   （程式更新、解除安裝都不會動到資料）
+* Microsoft Store 版：%LOCALAPPDATA%\\Packages\\<套件>\\LocalState\\ZMSOffice（移除程式時 Windows 會一併刪除）
 """
 import json
 import os
@@ -26,6 +27,62 @@ def resource_dir() -> str:
     return getattr(sys, "_MEIPASS", program_dir())
 
 
+_family = None
+
+
+def store_family() -> str:
+    """Microsoft Store 版（MSIX）的套件名稱；一般安裝版、開發模式是空字串。"""
+    global _family
+    if _family is None:
+        _family = ""
+        if os.name == "nt" and getattr(sys, "frozen", False):
+            import ctypes
+            n = ctypes.c_uint32(256)
+            buf = ctypes.create_unicode_buffer(256)
+            try:
+                if ctypes.windll.kernel32.GetCurrentPackageFamilyName(ctypes.byref(n), buf) == 0:
+                    _family = buf.value
+            except AttributeError:                      # 太舊的 Windows 沒有這個功能
+                pass
+    return _family
+
+
+def legacy_dir() -> str:
+    """Store 版：一般安裝版的資料夾（有資料才回傳）。"""
+    if not store_family() or os.environ.get("ZO_DATA_DIR"):
+        return ""
+    d = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), APP_ID)
+    return d if os.path.isfile(os.path.join(d, "settings.json")) else ""
+
+
+def import_legacy(src="", dst="") -> bool:
+    """Store 版第一次開啟：把一般安裝版的帳號、文件清單、設定複製過來（原資料不動）。
+
+    文件本身在「文件」資料夾，兩種版本看到的是同一份。要先確定一般安裝版已經關閉（single.acquire）。
+    settings.json 最後才寫，中途失敗下次會重來。
+    """
+    import shutil
+    src, dst = src or legacy_dir(), dst or data_dir()
+    if not src or os.path.isfile(os.path.join(dst, "settings.json")):
+        return False
+    with open(os.path.join(src, "settings.json"), encoding="utf-8") as f:
+        o = json.load(f)
+    old = o.get("datadir") or os.path.join(src, "mariadb")
+    if o.get("mode", "embedded") == "embedded":
+        from .dbserver import listening
+        if listening("127.0.0.1", o.get("port") or DEFAULT_PORT):
+            raise RuntimeError("原本版本的資料庫還在執行，請重新開機後再打開一次。")
+        if os.path.isdir(old):
+            shutil.copytree(old, os.path.join(dst, "mariadb"), dirs_exist_ok=True)
+        o["datadir"] = ""
+    o["mariadb_bin"] = ""
+    tmp = os.path.join(dst, "settings.json.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(o, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, os.path.join(dst, "settings.json"))
+    return True
+
+
 def data_dir() -> str:
     env = os.environ.get("ZO_DATA_DIR") or os.environ.get("FLET_APP_STORAGE_DATA")   # 後者＝手機 App 的資料夾
     if env:
@@ -34,6 +91,8 @@ def data_dir() -> str:
     if getattr(sys, "frozen", False):
         if os.name == "nt":
             base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+            if store_family():
+                base = os.path.join(base, "Packages", store_family(), "LocalState")
         elif sys.platform == "darwin":
             base = os.path.expanduser("~/Library/Application Support")
         else:
