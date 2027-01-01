@@ -2,7 +2,7 @@
 
 需要：Python 3.8+、JDK 17、Android SDK（build-tools、platforms/android-34）。
 SDK / JDK 位置依序讀取 local.properties（sdk.dir= / jdk.dir=）、ANDROID_HOME / JAVA_HOME。
-網頁就是線上版 docs/（先執行 tools/make_pages.py），打包進 assets/web（不含 .md 與 iOS 安裝頁）。
+網頁就是線上版 docs/（先執行 tools/make_pages.py），打包進 assets/web（不含 .md、iOS 安裝頁與商店截圖）。
 用法：python android/build.py              產生 dist-android/ZMSOffice-<版本>-android.apk
       python android/build.py install      另外用 adb 安裝並啟動（環境變數 ANDROID_SERIAL 指定手機）
       python android/build.py debug        允許 chrome://inspect 檢查網頁（測試用，不要發佈）
@@ -90,7 +90,7 @@ def main():
     if ANDROID_JAR != ANDROID_JAR_SRC:
         shutil.copyfile(ANDROID_JAR_SRC, ANDROID_JAR)
     assets = os.path.join(BUILD, "assets")
-    shutil.copytree(WWW, os.path.join(assets, "web"), ignore=shutil.ignore_patterns("*.md", "ios", ".nojekyll"))
+    shutil.copytree(WWW, os.path.join(assets, "web"), ignore=shutil.ignore_patterns("*.md", "ios", "store", ".nojekyll"))
     gen_pkg = os.path.join(BUILD, "gen", *PKG.split("."))
     os.makedirs(gen_pkg, exist_ok=True)
     open(os.path.join(gen_pkg, "BuildFlags.java"), "w", encoding="utf-8").write(
