@@ -38,9 +38,12 @@ def onlyoffice():
     try:
         subprocess.run(["git", "init", "-q", tmp], check=True)
         subprocess.run(["git", "-C", tmp, "remote", "add", "origin", RANUTS], check=True)
+        # 先限定要的資料夾再 checkout，缺的檔案會一次整批下載；用「checkout 代號 -- 路徑」會一個檔案連線一次，Windows 上要半小時以上
+        subprocess.run(["git", "-C", tmp, "config", "core.autocrlf", "false"], check=True)
+        subprocess.run(["git", "-C", tmp, "sparse-checkout", "set", "--no-cone", "/public/sdkjs/", "/public/web-apps/",
+                        "/public/fonts/", "/LICENSE", "/NOTICE"], check=True)
         subprocess.run(["git", "-C", tmp, "fetch", "--depth=1", "--filter=blob:none", "origin", RANUTS_COMMIT], check=True)
-        subprocess.run(["git", "-C", tmp, "checkout", RANUTS_COMMIT, "--", "public/sdkjs", "public/web-apps",
-                        "public/fonts", "LICENSE", "NOTICE"], check=True)
+        subprocess.run(["git", "-C", tmp, "checkout", "-q", "--detach", RANUTS_COMMIT], check=True)
         dst = os.path.join(VENDOR, "onlyoffice")
         shutil.rmtree(dst, ignore_errors=True)
         os.makedirs(dst)
