@@ -17,8 +17,8 @@ USER, PW = "admin", "admin123"          # 和 tests/app_e2e.py 相同，只存�
 SID = ""
 
 
-def api(name, body=None, raw=None, **q):
-    url = "http://127.0.0.1:%d/api/%s?%s" % (PORT, name, urllib.parse.urlencode(dict(q, k="dev")))
+def api(fn, body=None, raw=None, **q):
+    url = "http://127.0.0.1:%d/api/%s?%s" % (PORT, fn, urllib.parse.urlencode(dict(q, k="dev")))
     data = raw if raw is not None else (None if body is None else json.dumps(body).encode())
     req = urllib.request.Request(url, data=data, headers={"X-Session": SID, "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=120) as r:
