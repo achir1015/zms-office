@@ -23,6 +23,8 @@ DESC = "免費的文件工具：文書、試算表、簡報、PDF 與流程圖�
 # 「開啟檔案」清單：只加入選項，不搶預設程式（和 packaging/installer.iss 一致）
 TYPES = "docx doc docm dotx odt rtf xlsx xls xlsm ods csv pptx ppt pptm ppsx odp pdf epub drawio vsdx".split()
 
+RESERVED = ("[content_types].xml", "appxmanifest.xml", "appxblockmap.xml", "appxsignature.p7x")    # 由 MSIX 自己產生，內容裡不能有
+
 MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
@@ -121,6 +123,11 @@ def main():
     shutil.copytree(dist, root)
     shutil.copytree(os.path.join(HERE, "packaging", "mariadb"), os.path.join(root, "mariadb"))
     shutil.copytree(vendor, os.path.join(root, "vendor"))
+    # python-docx 附的範本原始資料夾，執行時只用 default.docx；裡面的 [Content_Types].xml 是 MSIX 的保留檔名，會讓打包失敗（0x8007007b）
+    shutil.rmtree(os.path.join(root, "_internal", "docx", "templates", "default-docx-template"), ignore_errors=True)
+    bad = [os.path.join(r, f) for r, _, fs in os.walk(root) for f in fs if f.lower() in RESERVED]
+    if bad:
+        raise SystemExit("MSIX 不接受的保留檔名：\n" + "\n".join(bad))
     images(os.path.join(root, "Assets"))
     vals = dict(ids, version=version, exe=exe, mcp=APP_ID + "MCP.exe", desc=DESC)
     with open(os.path.join(root, "AppxManifest.xml"), "w", encoding="utf-8") as f:
