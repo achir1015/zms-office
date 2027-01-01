@@ -14,7 +14,7 @@ https://github.com/user-attachments/assets/8c87f269-3076-4f11-92a7-58d5b29bd03f
 |---|---|---|
 | **DataWord** | Word | DOCX、DOC、DOCM、DOTX、ODT、OTT、RTF、TXT、HTML、EPUB、FB2 |
 | **DataExcel** | Excel | XLSX、XLS、XLSM、XLTX、ODS、OTS、CSV |
-| **DataPowerPoint** | PowerPoint | PPTX、PPT、PPTM、PPSX、POTX、ODP、OTP |
+| **DataPowerPoint** | PowerPoint | PPTX、PPT、PPTM、PPSX、POTX（可匯出 ODP、OTP，目前無法開啟 ODP） |
 | **DataPDF** | Acrobat | PDF 檢視、註解、填表、簽名（XPS、DJVU 檢視） |
 | **DataDiagram** | Visio | 流程圖、組織圖、心智圖、UML（.drawio，可匯入 .vsdx，匯出 PNG／SVG／PDF） |
 

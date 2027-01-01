@@ -20,6 +20,21 @@ from zo import APP_ID, APP_NAME, APP_VERSION, AUTHOR  # noqa: E402
 
 ISCC = [os.path.expandvars(r"%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"),
         r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe", r"C:\Program Files\Inno Setup 6\ISCC.exe"]
+
+def inno_dir():
+    """從 Windows 的安裝紀錄找 Inno Setup 6（不一定裝在預設位置）。"""
+    import winreg
+    sub = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1"
+    for root, flag in ((winreg.HKEY_CURRENT_USER, 0), (winreg.HKEY_LOCAL_MACHINE, winreg.KEY_WOW64_32KEY),
+                       (winreg.HKEY_LOCAL_MACHINE, winreg.KEY_WOW64_64KEY)):
+        try:
+            with winreg.OpenKey(root, sub, 0, winreg.KEY_READ | flag) as k:
+                return winreg.QueryValueEx(k, "InstallLocation")[0]
+        except OSError:
+            continue
+    return ""
+
+
 PY = os.path.join(HERE, ".venv", "Scripts", "python.exe")
 if not os.path.isfile(PY):          # GitHub 建置機沒有 .venv
     PY = sys.executable
@@ -80,7 +95,7 @@ def pack():
 
 
 def installer():
-    iscc = next((p for p in ISCC if os.path.isfile(p)), None)
+    iscc = next((p for p in ISCC + [os.path.join(inno_dir(), "ISCC.exe")] if os.path.isfile(p)), None)
     if not iscc:
         raise SystemExit("找不到 Inno Setup 6（ISCC.exe）")
     tmp = tempfile.mkdtemp(prefix="zmsoffice-iss-")
