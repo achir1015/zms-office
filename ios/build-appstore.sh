@@ -1,0 +1,20 @@
+#!/bin/bash
+# App Store 版封存（ZMS_STORE=YES：不檢查更新、不開安裝頁、使用 AI 前先取得同意）。上傳用 upload-appstore.sh。
+# 在 Mac 的終端機視窗執行：osascript ios/run-in-terminal.applescript "bash ~/Developer/zms-office/ios/build-appstore.sh"
+# 進度 ios/build/store.log，完成會留下 ios/build/store.done（ok 或 fail）
+cd "$(dirname "$0")"
+export PATH=/usr/local/bin:/opt/homebrew/bin:$PATH
+mkdir -p build
+rm -f build/store.done
+exec > >(tee build/store.log) 2>&1
+set -o pipefail
+fail() { echo "fail" > build/store.done; exit 1; }
+bash sync.sh || fail
+A=build/ZMSOffice-store.xcarchive
+rm -rf "$A"
+xcodebuild -project ZMSOffice.xcodeproj -scheme ZMSOffice -configuration Release -destination 'generic/platform=iOS' \
+  -archivePath "$A" -allowProvisioningUpdates ZMS_STORE=YES archive | grep -E 'error|warning: .*sign|ARCHIVE' || fail
+P="$A/Products/Applications/ZMSOffice.app"
+[ -f "$P/PrivacyInfo.xcprivacy" ] || fail
+[ "$(plutil -extract ZMSStore raw "$P/Info.plist")" = YES ] || fail
+echo "ok" > build/store.done

@@ -6,6 +6,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
+    ZMS_STORE: "NO"                       # App Store 版封存時用 ZMS_STORE=YES
     MARKETING_VERSION: "0.9.0"
     CURRENT_PROJECT_VERSION: "900"
 targets:
@@ -31,7 +32,9 @@ targets:
         CFBundleDevelopmentRegion: zh_TW
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ZMSStore: $(ZMS_STORE)
         ITSAppUsesNonExemptEncryption: false
+        NSLocalNetworkUsageDescription: 連接您自己電腦上的 AI 服務（例如 Ollama）
         UILaunchScreen:
           UIColorName: ""
         UISupportedInterfaceOrientations:

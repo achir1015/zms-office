@@ -521,5 +521,8 @@
 "回報不當內容": "Signaler un contenu inapproprié",
 "AI 產生的內容可能有錯或不適當，使用前請自行確認。": "Le contenu généré par l'IA peut être erroné ou inapproprié. Vérifiez-le avant de l'utiliser.",
 "這是 Microsoft Store 版：移除程式時，Windows 會一併刪除帳號、文件清單和設定，請先備份。「文件」資料夾裡的檔案不會被刪除。": "Ceci est la version Microsoft Store : lors de la désinstallation, Windows supprime aussi les comptes, la liste des documents et les réglages. Faites d'abord une sauvegarde. Les fichiers du dossier Documents ne sont pas supprimés.",
-"這個版本由 Microsoft Store 自動更新。": "Cette version est mise à jour automatiquement par le Microsoft Store."
+"這個版本由 Microsoft Store 自動更新。": "Cette version est mise à jour automatiquement par le Microsoft Store.",
+"AI 助理會把您輸入的問題和您選擇附上的文件內容，傳送到「{0}」（{1}）處理，並依該公司的隱私政策使用。本程式的開發者不會收到這些內容。請不要傳送機密或個人資料。您同意傳送嗎？": "L’assistant IA envoie la question que vous saisissez et le contenu du document que vous choisissez de joindre à « {0} » ({1}) pour traitement, selon la politique de confidentialité de cette société. Le développeur de cette application ne reçoit rien de ce contenu. N’envoyez pas d’informations confidentielles ou personnelles. Acceptez-vous l’envoi ?",
+"同意並傳送": "Accepter et envoyer",
+"您沒有同意，內容沒有送出。": "Vous n’avez pas accepté : rien n’a été envoyé."
 };

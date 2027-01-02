@@ -135,6 +135,16 @@
         has_key: !!key, key_hint: key ? '●●●●' + key.slice(-4) : '', ready: (!!key || !needKey) && !!(p.url || url), enabled: true };
     }) };
   }
+  // App Store 版：第一次把內容傳給某個 AI 服務之前，先說明傳什麼、傳給誰，同意才送出（每個服務各問一次）
+  async function aiConsent(def, url) {
+    const ok = await kv('ai_consent', {});
+    if (ok[def[0]] === url) return;
+    const host = (/^https?:\/\/([^/]+)/.exec(url) || [0, url])[1];
+    const yes = await ZO.confirm(t('AI 助理會把您輸入的問題和您選擇附上的文件內容，傳送到「{0}」（{1}）處理，並依該公司的隱私政策使用。本程式的開發者不會收到這些內容。請不要傳送機密或個人資料。您同意傳送嗎？', t(def[1]), host), t('同意並傳送'));
+    if (!yes) throw err(t('您沒有同意，內容沒有送出。'));
+    ok[def[0]] = url;
+    await put('kv', ok, 'ai_consent');
+  }
   async function aiChat(body) {
     const cfg = await aiCfg();
     const pid = body.provider || cfg.default || 'pollinations';
@@ -143,6 +153,7 @@
     const p = (cfg.providers || {})[pid] || {};
     const key = p.key || '', url = (p.url || def[3]).replace(/\/$/, ''), model = body.model || p.model || def[4];
     if (def[5] && !key) throw err(t('「{0}」還沒有設定金鑰，請到「AI 設定」輸入，或改用免費的 Pollinations／Ollama。', t(def[1])));
+    if (window.parent.ZMSIOS && window.parent.ZMSIOS.store && pid !== 'ollama') await aiConsent(def, url);
     const msgs = (body.messages || []).filter((m) => m.content && (m.role === 'user' || m.role === 'assistant'));
     let r, j;
     try {
@@ -319,6 +330,7 @@
     async update_check() {
       const app = window.ZMSIOS || window.ZMSAndroid;
       if (!app) return { latest: true, info: null, current: VERSION, note: '線上版每次開啟都是最新版。' };
+      if (app.store) return { latest: true, info: null, current: app.version };      // App Store 版由 App Store 更新
       const cur = window.ZMSIOS ? window.ZMSIOS.version : (window.ZMSAndroid.getVersion ? window.ZMSAndroid.getVersion() : VERSION);
       const r = await fetch('https://api.github.com/repos/achir1015/zms-office/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
       if (!r.ok) throw err(t('無法連到更新伺服器') + '（' + r.status + '）');

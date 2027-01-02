@@ -521,5 +521,8 @@
 "回報不當內容": "Laporkan konten tidak pantas",
 "AI 產生的內容可能有錯或不適當，使用前請自行確認。": "Konten buatan AI bisa salah atau tidak pantas. Periksa dahulu sebelum digunakan.",
 "這是 Microsoft Store 版：移除程式時，Windows 會一併刪除帳號、文件清單和設定，請先備份。「文件」資料夾裡的檔案不會被刪除。": "Ini versi Microsoft Store: saat dihapus, Windows juga menghapus akun, daftar dokumen, dan pengaturan, jadi cadangkan dahulu. File di folder Dokumen tidak dihapus.",
-"這個版本由 Microsoft Store 自動更新。": "Versi ini diperbarui otomatis oleh Microsoft Store."
+"這個版本由 Microsoft Store 自動更新。": "Versi ini diperbarui otomatis oleh Microsoft Store.",
+"AI 助理會把您輸入的問題和您選擇附上的文件內容，傳送到「{0}」（{1}）處理，並依該公司的隱私政策使用。本程式的開發者不會收到這些內容。請不要傳送機密或個人資料。您同意傳送嗎？": "Asisten AI mengirim pertanyaan yang Anda ketik dan isi dokumen yang Anda pilih untuk dilampirkan ke \"{0}\" ({1}) untuk diproses, sesuai kebijakan privasi perusahaan tersebut. Pengembang aplikasi ini tidak menerima isi tersebut. Jangan kirim informasi rahasia atau pribadi. Apakah Anda setuju untuk mengirimnya?",
+"同意並傳送": "Setuju dan kirim",
+"您沒有同意，內容沒有送出。": "Anda tidak menyetujui, jadi tidak ada yang dikirim."
 };

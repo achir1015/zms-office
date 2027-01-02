@@ -33,6 +33,8 @@ struct WebContainer: UIViewRepresentable {
 /// 網頁與 App 之間的橋：網頁呼叫 window.webkit.messageHandlers.zms.postMessage({cmd, args})，回傳 Promise
 final class Web: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate, WKUIDelegate {
     static let shared = Web()
+    /// App Store 版（建置時 ZMS_STORE=YES）：不檢查更新、不開安裝頁
+    static let store = (Bundle.main.infoDictionary?["ZMSStore"] as? String) == "YES"
     let view: WKWebView
 
     override init() {
@@ -43,7 +45,7 @@ final class Web: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate
         let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
         // 讓網頁知道自己在 iPhone／iPad App 裡；網頁的錯誤訊息轉到 iOS 系統記錄
         let shim = WKUserScript(source: """
-            window.ZMSIOS = { version: '\(ver)' };
+            window.ZMSIOS = { version: '\(ver)', store: \(Web.store) };
             (function () {
               function send(k, a) { try { window.webkit.messageHandlers.zms.postMessage({ cmd: 'log', args: [k, Array.prototype.map.call(a, function (x) { return x && x.stack ? x.stack : String(x); }).join(' ')] }); } catch (e) {} }
               var ce = console.error.bind(console);
@@ -64,7 +66,7 @@ final class Web: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate
         view.scrollView.bounces = false
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.allowsBackForwardNavigationGestures = false
-        if #available(iOS 16.4, *) { view.isInspectable = true }
+        if #available(iOS 16.4, *) { view.isInspectable = !Web.store }
         view.load(URLRequest(url: LocalServer.shared.url))
     }
 
@@ -89,7 +91,8 @@ final class Web: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate
     // 外部連結（GitHub、安裝頁、YouTube 上傳）用 Safari 開
     func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         if let u = a.request.url, u.host != "127.0.0.1", ["http", "https", "itms-services"].contains(u.scheme ?? ""), a.targetFrame?.isMainFrame != false {
-            UIApplication.shared.open(u); decisionHandler(.cancel); return
+            if !(Web.store && u.scheme == "itms-services") { UIApplication.shared.open(u) }
+            decisionHandler(.cancel); return
         }
         decisionHandler(.allow)
     }
@@ -112,6 +115,13 @@ final class Web: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate
 
     // 模擬器測試（啟動參數 -autotest）：載入完成後自動建立一份文件並開啟，方便截圖檢查
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+        #if targetEnvironment(simulator)
+        // 拍商店截圖：SIMCTL_CHILD_ZMS_SHOT=<Mac 上的 .js> xcrun simctl launch …
+        if let p = ProcessInfo.processInfo.environment["ZMS_SHOT"], let js = try? String(contentsOfFile: p, encoding: .utf8) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { w.evaluateJavaScript(js, completionHandler: nil) }
+            return
+        }
+        #endif
         guard ProcessInfo.processInfo.arguments.contains("-autotest") else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             w.evaluateJavaScript("(async()=>{document.querySelectorAll('.dlg-wrap .btn').forEach(b=>{if(!b.classList.contains('primary'))b.click()});await ZO.api('pref',{guideSeen:true});const d=await ZO.api('doc_new',{kind:'word',name:'iOS 測試'});ZO.openDoc(d);setTimeout(()=>{try{const f=document.querySelector('.view.doc iframe').contentWindow;f.ZOE.runBuilder('var p=Api.CreateParagraph();p.AddText(\"iPhone 版編輯測試 OK\");Api.GetDocument().Push(p);')}catch(e){}},20000)})()", completionHandler: nil)

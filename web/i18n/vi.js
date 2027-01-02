@@ -521,5 +521,8 @@
 "回報不當內容": "Báo cáo nội dung không phù hợp",
 "AI 產生的內容可能有錯或不適當，使用前請自行確認。": "Nội dung do AI tạo có thể sai hoặc không phù hợp. Vui lòng kiểm tra trước khi sử dụng.",
 "這是 Microsoft Store 版：移除程式時，Windows 會一併刪除帳號、文件清單和設定，請先備份。「文件」資料夾裡的檔案不會被刪除。": "Đây là bản Microsoft Store: khi gỡ cài đặt, Windows cũng xóa tài khoản, danh sách tài liệu và cài đặt, vì vậy hãy sao lưu trước. Tệp trong thư mục Tài liệu không bị xóa.",
-"這個版本由 Microsoft Store 自動更新。": "Phiên bản này được Microsoft Store tự động cập nhật."
+"這個版本由 Microsoft Store 自動更新。": "Phiên bản này được Microsoft Store tự động cập nhật.",
+"AI 助理會把您輸入的問題和您選擇附上的文件內容，傳送到「{0}」（{1}）處理，並依該公司的隱私政策使用。本程式的開發者不會收到這些內容。請不要傳送機密或個人資料。您同意傳送嗎？": "Trợ lý AI sẽ gửi câu hỏi bạn nhập và nội dung tài liệu bạn chọn đính kèm đến \"{0}\" ({1}) để xử lý, theo chính sách quyền riêng tư của công ty đó. Nhà phát triển ứng dụng này không nhận được nội dung này. Vui lòng không gửi thông tin mật hoặc thông tin cá nhân. Bạn có đồng ý gửi không?",
+"同意並傳送": "Đồng ý và gửi",
+"您沒有同意，內容沒有送出。": "Bạn chưa đồng ý nên nội dung không được gửi."
 };
