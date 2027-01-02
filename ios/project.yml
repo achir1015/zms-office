@@ -33,7 +33,6 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ZMSStore: $(ZMS_STORE)
-        ITSAppUsesNonExemptEncryption: false
         NSLocalNetworkUsageDescription: 連接您自己電腦上的 AI 服務（例如 Ollama）
         UILaunchScreen:
           UIColorName: ""

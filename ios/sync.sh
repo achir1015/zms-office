@@ -10,6 +10,8 @@ rm -rf web && mkdir web
 V=$(python3 -c 'import re;print(re.search(r"APP_VERSION\s*=\s*\"([^\"]+)\"", open("../zo/__init__.py", encoding="utf-8").read()).group(1))')
 # 版本號：1.2.3 → build 10203（每次都要比上一次大）
 B=$(python3 -c "a,b,c=(int(x) for x in '$V'.split('.'));print(a*10000+b*100+c)")
+# 同一版本要重新上傳 App Store 時，用 ZMS_BUILD 指定更大的 build
+B=${ZMS_BUILD:-$B}
 sed -i '' "s/MARKETING_VERSION: \".*\"/MARKETING_VERSION: \"$V\"/; s/CURRENT_PROJECT_VERSION: \".*\"/CURRENT_PROJECT_VERSION: \"$B\"/" project.yml
 XG=$(command -v xcodegen || echo /usr/local/bin/xcodegen)
 "$XG" generate --quiet
