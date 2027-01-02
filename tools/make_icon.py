@@ -1,4 +1,4 @@
-"""產生程式圖示：web/assets/icon.png（1024）、icon-256、icon-180（iPhone）、icon-192／512（PWA）、packaging/icon.ico。
+"""產生程式圖示：ios 的 icon-1024（鋪滿、不透明）、web/assets/icon.png（1024）、icon-256、icon-180（iPhone）、icon-192／512（PWA）、packaging/icon.ico。
 
 資料助秘系列的深藍到青綠圓角方塊；中間是扇形排開的三張文件（藍 W 文書、綠 X 試算表、橘 P 簡報），
 右下角紫色流程圖小卡，上方「文件office」標題列，左下角「資料助秘」標籤。
@@ -64,14 +64,15 @@ def place(img, layer, pos, blur=18, alpha=120):
     return img
 
 
-def main():
+def draw(full=False):
+    """full=True：底色鋪滿方形、不透明（iPhone／iPad 用，圓角由系統裁切；App Store 不收有透明色版的圖示）。"""
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     grad = Image.new("RGBA", (S, S))
     gd = ImageDraw.Draw(grad)
     for y in range(S):
         gd.line([(0, y), (S, y)], fill=lerp((15, 60, 110), (14, 150, 120), y / S) + (255,))
     mask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([40, 40, S - 40, S - 40], radius=220, fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, S, S] if full else [40, 40, S - 40, S - 40], radius=0 if full else 220, fill=255)
     img.paste(grad, (0, 0), mask)
     gloss = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     ImageDraw.Draw(gloss).ellipse([-200, -520, S + 200, 420], fill=(255, 255, 255, 34))
@@ -102,6 +103,12 @@ def main():
     d.rounded_rectangle([96, 850, 470, 940], radius=34, fill=(255, 255, 255, 235))
     d.text((283, 893), "資料助秘", font=font(56), fill=(15, 74, 117, 255), anchor="mm")
 
+    return img.convert("RGB") if full else img
+
+
+def main():
+    draw(True).save(os.path.join(HERE, "ios", "ZMSOffice", "Assets.xcassets", "AppIcon.appiconset", "icon-1024.png"))
+    img = draw()
     out = os.path.join(HERE, "web", "assets")
     os.makedirs(out, exist_ok=True)
     img.save(os.path.join(out, "icon.png"))

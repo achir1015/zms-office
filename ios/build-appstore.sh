@@ -9,6 +9,7 @@ rm -f build/store.done
 exec > >(tee build/store.log) 2>&1
 set -o pipefail
 fail() { echo "fail" > build/store.done; exit 1; }
+[ "$(sips -g hasAlpha ZMSOffice/Assets.xcassets/AppIcon.appiconset/icon-1024.png | awk '/hasAlpha/{print $2}')" = no ] || { echo "圖示有透明色版，App Store 會退回：先執行 tools/make_icon.py"; fail; }
 bash sync.sh || fail
 A=build/ZMSOffice-store.xcarchive
 rm -rf "$A"
